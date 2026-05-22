@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Railway Management System</title>
+    <link rel="stylesheet" href="/static/styles.css">
+
+</head>
+<body>
+    <div class="container">
+        <h1>Railway Management System</h1>
+
+        <h2>User Registration</h2>
+        <form id="userForm">
+            <input type="text" id="name" placeholder="Enter Name" required>
+            <input type="text" id="mobile" placeholder="Enter Mobile" required>
+            <input type="email" id="email" placeholder="Enter Email" required>
+            <input type="text" id="address" placeholder="Enter Address">
+            <button type="submit">Register User</button>
+        </form>
+
+        <h2>Login</h2>
+        <form id="loginForm">
+            <input type="text" id="username" placeholder="Enter Username" required>
+            <input type="password" id="password" placeholder="Enter Password" required>
+            <button type="submit">Login</button>
+        </form>
+
+        <h2>Book a Ticket</h2>
+        <form id="bookingForm">
+            <input type="text" id="bookingDesc" placeholder="Booking Description" required>
+            <select id="bookingType">
+                <option value="One-Way">One-Way</option>
+                <option value="Round-Trip">Round-Trip</option>
+            </select>
+            <button type="submit">Book Now</button>
+        </form>
+
+        <h2>Payment</h2>
+        <form id="paymentForm">
+            <input type="text" id="paymentDesc" placeholder="Payment Description" required>
+            <input type="date" id="paymentDate" required>
+            <button type="submit">Make Payment</button>
+        </form>
+
+        <h2>Available Trains</h2>
+        <ul id="trainList"></ul>
+    </div>
+    <script src="/static/script.js">
+        document.addEventListener("DOMContentLoaded", function () {
+    // Register User
+    document.getElementById("userForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const userData = {
+            name: document.getElementById("name").value,
+            mobile: document.getElementById("mobile").value,
+            email: document.getElementById("email").value,
+            address: document.getElementById("address").value
+        };
+
+        fetch("http://127.0.0.1:5000/users", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(userData)
+        })
+        .then(response => response.json())
+        .then(data => alert("User registered successfully!"))
+        .catch(error => console.error("Error:", error));
+    });
+
+    // Fetch Trains
+    function fetchTrains() {
+        fetch("http://127.0.0.1:5000/trains")
+        .then(response => response.json())
+        .then(data => {
+            let trainList = document.getElementById("trainList");
+            trainList.innerHTML = "";
+            data.forEach(train => {
+                let li = document.createElement("li");
+                li.textContent = `${train.name} - ${train.type}`;
+                trainList.appendChild(li);
+            });
+        })
+        .catch(error => console.error("Error fetching trains:", error));
+    }
+
+    fetchTrains();
+});
+    </script>
+</body>
+</html>
